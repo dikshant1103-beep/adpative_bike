@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMMES — Adaptive Multi-Family Motorcycle Ergonomics System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --card: #16161f;
+  --border: #2a2a3a;
+  --accent: #ff4d00;
+  --accent2: #00c8ff;
+  --accent3: #b8ff00;
+  --text: #e8e8f0;
+  --muted: #7a7a9a;
+  --gold: #f5c842;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.4;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 48px;
+  background: rgba(10,10,15,0.9);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--accent2); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px 48px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,77,0,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,77,0,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridShift 20s linear infinite;
+}
+
+@keyframes gridShift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(60px); }
+}
+
+.hero-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,77,0,0.15) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+}
+
+.hero-glow2 {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,200,255,0.1) 0%, transparent 70%);
+  bottom: 0; left: 200px;
+  pointer-events: none;
+}
+
+.hero-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.2s forwards;
+}
+
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(56px, 10vw, 130px);
+  line-height: 0.9;
+  letter-spacing: 2px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.4s forwards;
+}
+
+.hero h1 span { color: var(--accent); }
+
+.hero-sub {
+  font-size: 20px;
+  color: var(--muted);
+  max-width: 600px;
+  margin-top: 32px;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.6s forwards;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 60px;
+  margin-top: 64px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.8s forwards;
+}
+
+.stat-item { }
+
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  color: var(--accent2);
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 1s ease 1.2s forwards;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}
+
+.scroll-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  transform: rotate(90deg);
+  white-space: nowrap;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SECTIONS ─── */
+section {
+  padding: 100px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  margin-bottom: 64px;
+}
+
+.section-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 80px;
+  color: var(--border);
+  line-height: 1;
+}
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.section-title span { color: var(--accent); }
+
+/* ─── DIVIDER ─── */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  margin: 0 48px;
+  width: calc(100% - 96px);
+}
+
+/* ─── MARKET ANALYSIS ─── */
+.market-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.market-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.market-card:hover {
+  transform: translateY(-4px);
+  border-left-color: var(--accent2);
+}
+
+.market-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 60px; height: 60px;
+  background: radial-gradient(circle, rgba(255,77,0,0.1), transparent);
+}
+
+.card-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 12px;
+}
+
+.card-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 42px;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.card-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Competition table */
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-top: 32px;
+}
+
+.comp-table th {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.comp-table td {
+  padding: 16px;
+  border-bottom: 1px solid rgba(42,42,58,0.5);
+  color: var(--text);
+}
+
+.comp-table tr:hover td { background: rgba(255,77,0,0.03); }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.badge-yes { background: rgba(184,255,0,0.15); color: var(--accent3); }
+.badge-no { background: rgba(255,77,0,0.15); color: var(--accent); }
+.badge-partial { background: rgba(245,200,66,0.15); color: var(--gold); }
+
+/* Market size chart (SVG) */
+.chart-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 32px;
+  margin-top: 32px;
+}
+
+.chart-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* ─── 8 FAMILIES ─── */
+.families-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.family-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 24px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s;
+  overflow: hidden;
+}
+
+.family-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+}
+
+.family-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: left;
+}
+
+.family-card:hover::before { transform: scaleX(1); }
+
+.family-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.family-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.family-params {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.param-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.param-key {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.param-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent2);
+}
+
+/* ─── SOLIDWORKS GUIDE ─── */
+.sw-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.sw-step {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 0;
+  position: relative;
+}
+
+.sw-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 39px;
+  top: 80px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+}
+
+.step-num-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20px;
+}
+
+.step-circle {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: var(--accent);
+  background: var(--bg);
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.step-content {
+  padding: 16px 0 48px 32px;
+}
+
+.step-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 1px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.step-file {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent3);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+
+.step-body {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+
+.step-body strong { color: var(--text); }
+
+.step-commands {
+  background: #0d0d12;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent3);
+  padding: 16px 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--accent3);
+  line-height: 1.8;
+  margin-top: 12px;
+}
+
+.step-commands .comment { color: var(--muted); }
+
+/* ─── 2D PART DRAWINGS ─── */
+.parts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.part-drawing {
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.part-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,77,0,0.05);
+}
+
+.part-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.part-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.drawing-canvas {
+  padding: 24px;
+  background: #0d0f14;
+}
+
+.part-specs {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.spec-item { }
+.spec-key {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.spec-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--accent2);
+  margin-top: 2px;
+}
+
+/* ─── BOM TABLE ─── */
+.bom-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bom-table th {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-align: left;
+  padding: 14px 16px;
+  background: rgba(255,77,0,0.08);
+  border-bottom: 1px solid var(--accent);
+}
+
+.bom-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(42,42,58,0.4);
+  font-size: 14px;
+  color: var(--text);
+}
+
+.bom-table tr:nth-child(even) td { background: rgba(255,255,255,0.01); }
+.bom-table tr:hover td { background: rgba(0,200,255,0.04); }
+
+.cat-row td {
+  background: rgba(255,77,0,0.06) !important;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ─── TIMELINE ─── */
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3));
+}
+
+.tl-item {
+  position: relative;
+  margin-bottom: 40px;
+  padding: 24px 32px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: none;
+}
+
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -9px; top: 28px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+
+.tl-phase {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.tl-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.tl-body {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.tl-duration {
+  position: absolute;
+  top: 24px; right: 24px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--border);
+}
+
+/* ─── FOOTER ─── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+.footer-info {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.8;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .market-grid, .families-grid, .parts-grid { grid-template-columns: 1fr; }
+  .families-grid { grid-template-columns: 1fr 1fr; }
+  nav { padding: 16px 24px; }
+  section { padding: 60px 24px; }
+  .hero { padding: 100px 24px 60px; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AMMES</div>
+  <ul class="nav-links">
+    <li><a href="#market">Market</a></li>
+    <li><a href="#families">8 Families</a></li>
+    <li><a href="#solidworks">SolidWorks</a></li>
+    <li><a href="#parts">Parts</a></li>
+    <li><a href="#bom">BOM</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <p class="hero-tag">M.Tech CAD/CAM · MNNIT Allahabad · 2025</p>
+  <h1>ADAPTIVE<br><span>MOTO</span><br>ERGONOMICS</h1>
+  <p class="hero-sub">One motorcycle platform that transforms across all eight major riding families — at the press of a single button.</p>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">8</div>
+      <div class="stat-label">Riding Families</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">7</div>
+      <div class="stat-label">Actuators</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">&lt;4s</div>
+      <div class="stat-label">Transform Time</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">195W</div>
+      <div class="stat-label">Peak Power</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">13.8kg</div>
+      <div class="stat-label">Added Mass</div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-text">SCROLL</div>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 1 — MARKET ANALYSIS
+═══════════════════════════════════════════ -->
+<section id="market">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title">MARKET <span>ANALYSIS</span></div>
+  </div>
+
+  <!-- Market Size Cards -->
+  <div class="market-grid">
+    <div class="market-card">
+      <div class="card-icon">🌏</div>
+      <div class="card-title">Global Motorcycle Market</div>
+      <div class="card-value">$121B</div>
+      <div class="card-desc">Global two-wheeler market size in 2024. Projected CAGR of 6.8% through 2030, driven by urban mobility demand and emerging economies. India is the single largest market by volume (21M+ units/year).</div>
+    </div>
+    <div class="market-card">
+      <div class="card-icon">🇮🇳</div>
+      <div class="card-title">India Two-Wheeler Market</div>
+      <div class="card-value">₹1.8L Cr</div>
+      <div class="card-desc">India two-wheeler market FY2024. Dominant segment: 100–150cc commuter, but premium (250cc+) is fastest growing at 22% YoY. Hero MotoCorp, Honda, TVS dominate volume; Royal Enfield leads premium.</div>
+    </div>
+    <div class="market-card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Target Addressable Market</div>
+      <div class="card-value">~$3.2B</div>
+      <div class="card-desc">Addressable segment: premium/adventure/touring motorcycles globally (250cc+, &gt;$3,000 price point). This segment shows highest willingness-to-pay for comfort and versatility technology.</div>
+    </div>
+    <div class="market-card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Adaptive Tech Premium</div>
+      <div class="card-value">+18–35%</div>
+      <div class="card-desc">Price premium consumers accept for advanced adaptive systems. Benchmark: Honda Goldwing DCT commands 22% premium; electronically adjustable suspension (Öhlins Smart EC) adds 15–20% on sport bikes.</div>
+    </div>
+  </div>
+
+  <!-- Market Size Chart -->
+  <div class="chart-wrap">
+    <div class="chart-title">// Global Motorcycle Segment Growth Forecast (2023–2030, USD Billion)</div>
+    <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <defs>
+        <linearGradient id="barGrad1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff4d00" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#ff4d00" stop-opacity="0.2"/>
+        </linearGradient>
+        <linearGradient id="barGrad2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00c8ff" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#00c8ff" stop-opacity="0.2"/>
+        </linearGradient>
+        <linearGradient id="barGrad3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b8ff00" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#b8ff00" stop-opacity="0.2"/>
+        </linearGradient>
+      </defs>
+      <!-- Grid lines -->
+      <line x1="80" y1="30" x2="880" y2="30" stroke="#2a2a3a" stroke-width="1"/>
+      <line x1="80" y1="80" x2="880" y2="80" stroke="#2a2a3a" stroke-width="1"/>
+      <line x1="80" y1="130" x2="880" y2="130" stroke="#2a2a3a" stroke-width="1"/>
+      <line x1="80" y1="180" x2="880" y2="180" stroke="#2a2a3a" stroke-width="1"/>
+      <line x1="80" y1="230" x2="880" y2="230" stroke="#2a2a3a" stroke-width="1"/>
+      <!-- Y labels -->
+      <text x="70" y="34" fill="#7a7a9a" font-size="11" text-anchor="end" font-family="Space Mono">80B</text>
+      <text x="70" y="84" fill="#7a7a9a" font-size="11" text-anchor="end" font-family="Space Mono">60B</text>
+      <text x="70" y="134" fill="#7a7a9a" font-size="11" text-anchor="end" font-family="Space Mono">40B</text>
+      <text x="70" y="184" fill="#7a7a9a" font-size="11" text-anchor="end" font-family="Space Mono">20B</text>
+      <text x="70" y="234" fill="#7a7a9a" font-size="11" text-anchor="end" font-family="Space Mono">0</text>
+      <!-- Bars: Commuter segment -->
+      <rect x="100" y="100" width="40" height="130" fill="url(#barGrad1)"/>
+      <rect x="210" y="90" width="40" height="140" fill="url(#barGrad1)"/>
+      <rect x="320" y="78" width="40" height="152" fill="url(#barGrad1)"/>
+      <rect x="430" y="65" width="40" height="165" fill="url(#barGrad1)"/>
+      <!-- Bars: Premium segment -->
+      <rect x="148" y="168" width="40" height="62" fill="url(#barGrad2)"/>
+      <rect x="258" y="155" width="40" height="75" fill="url(#barGrad2)"/>
+      <rect x="368" y="138" width="40" height="92" fill="url(#barGrad2)"/>
+      <rect x="478" y="118" width="40" height="112" fill="url(#barGrad2)"/>
+      <!-- Bars: Adaptive/Electric -->
+      <rect x="560" y="210" width="40" height="20" fill="url(#barGrad3)"/>
+      <rect x="640" y="190" width="40" height="40" fill="url(#barGrad3)"/>
+      <rect x="720" y="165" width="40" height="65" fill="url(#barGrad3)"/>
+      <rect x="800" y="135" width="40" height="95" fill="url(#barGrad3)"/>
+      <!-- X labels -->
+      <text x="148" y="255" fill="#7a7a9a" font-size="11" text-anchor="middle" font-family="Space Mono">2023</text>
+      <text x="258" y="255" fill="#7a7a9a" font-size="11" text-anchor="middle" font-family="Space Mono">2025</text>
+      <text x="368" y="255" fill="#7a7a9a" font-size="11" text-anchor="middle" font-family="Space Mono">2027</text>
+      <text x="478" y="255" fill="#7a7a9a" font-size="11" text-anchor="middle" font-family="Space Mono">2030</text>
+      <!-- Legend -->
+      <rect x="560" y="268" width="12" height="12" fill="#ff4d00"/>
+      <text x="578" y="279" fill="#7a7a9a" font-size="11" font-family="Space Mono">Commuter/Standard</text>
+      <rect x="700" y="268" width="12" height="12" fill="#00c8ff"/>
+      <text x="718" y="279" fill="#7a7a9a" font-size="11" font-family="Space Mono">Premium/Sport</text>
+      <rect x="820" y="268" width="12" height="12" fill="#b8ff00"/>
+      <text x="838" y="279" fill="#7a7a9a" font-size="11" font-family="Space Mono">Adaptive/EV</text>
+      <!-- Axis -->
+      <line x1="80" y1="230" x2="880" y2="230" stroke="#ff4d00" stroke-width="1" opacity="0.4"/>
+    </svg>
+  </div>
+
+  <!-- Competition Analysis -->
+  <h3 style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-top:48px;margin-bottom:8px;">COMPETITIVE LANDSCAPE</h3>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:24px;">Only one prior system (Damon HyperSport SHIFT™) exists in this space — and it covers only 2 positions and has not entered production as of 2025. AMMES is the only 8-family system.</p>
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>System / Product</th>
+        <th>Company</th>
+        <th>Positions</th>
+        <th>Rake Adjust</th>
+        <th>In Production</th>
+        <th>Price Tier</th>
+        <th>ICE Support</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>AMMES (This Work)</strong></td>
+        <td>MNNIT Research</td>
+        <td><span style="color:var(--accent3);font-family:'Space Mono',monospace">8 Families</span></td>
+        <td><span class="badge badge-yes">YES ±6°</span></td>
+        <td><span class="badge badge-partial">PROTOTYPE</span></td>
+        <td>Research</td>
+        <td><span class="badge badge-yes">YES</span></td>
+      </tr>
+      <tr>
+        <td>HyperSport SHIFT™</td>
+        <td>Damon Motorcycles</td>
+        <td>2 Positions</td>
+        <td><span class="badge badge-no">NO</span></td>
+        <td><span class="badge badge-no">NO (2025)</span></td>
+        <td>$35,000+</td>
+        <td><span class="badge badge-no">EV Only</span></td>
+      </tr>
+      <tr>
+        <td>Adjustable Suspension (Smart EC)</td>
+        <td>Öhlins / BMW</td>
+        <td>Preload only</td>
+        <td><span class="badge badge-no">NO</span></td>
+        <td><span class="badge badge-yes">YES</span></td>
+        <td>$2,000+ option</td>
+        <td><span class="badge badge-yes">YES</span></td>
+      </tr>
+      <tr>
+        <td>Adjustable Handlebar Kit</td>
+        <td>Aftermarket (LSL, Rox)</td>
+        <td>Manual / 2–3</td>
+        <td><span class="badge badge-no">NO</span></td>
+        <td><span class="badge badge-yes">YES</span></td>
+        <td>$200–$600</td>
+        <td><span class="badge badge-yes">YES</span></td>
+      </tr>
+      <tr>
+        <td>Adjustable Footpegs</td>
+        <td>Aftermarket (Vario, Gilles)</td>
+        <td>Manual positions</td>
+        <td><span class="badge badge-no">NO</span></td>
+        <td><span class="badge badge-yes">YES</span></td>
+        <td>$300–$800</td>
+        <td><span class="badge badge-yes">YES</span></td>
+      </tr>
+      <tr>
+        <td>Rake/Trail Adjustment Kit</td>
+        <td>Aftermarket (manual)</td>
+        <td>Manual swap only</td>
+        <td><span class="badge badge-partial">MANUAL</span></td>
+        <td><span class="badge badge-yes">YES</span></td>
+        <td>$500–$1,500</td>
+        <td><span class="badge badge-yes">YES</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SWOT -->
+  <h3 style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-top:48px;margin-bottom:24px;">SWOT ANALYSIS</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div style="background:rgba(184,255,0,0.05);border:1px solid rgba(184,255,0,0.2);padding:24px;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent3);margin-bottom:16px;">STRENGTHS</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent3)">Only 8-family switchable system globally</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent3)">Eccentric-pivot rake — simultaneous rake/trail/WB change</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent3)">ICE-compatible — no EV dependency</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent3)">Suited to Indian road/cost constraints</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent3)">Strong IP novelty — patent potential</li>
+      </ul>
+    </div>
+    <div style="background:rgba(255,77,0,0.05);border:1px solid rgba(255,77,0,0.2);padding:24px;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:16px;">WEAKNESSES</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent)">+13.8 kg added mass</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent)">Complex 7-actuator + ECU system</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent)">Head tube modification voids frame warranty</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent)">Higher manufacturing cost vs fixed-geometry bike</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent)">Reliability validation needed for fatigue life</li>
+      </ul>
+    </div>
+    <div style="background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.2);padding:24px;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent2);margin-bottom:16px;">OPPORTUNITIES</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent2)">Premium 250cc+ India market growing 22% YoY</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent2)">Adventure tourism / overlanding boom</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent2)">OEM licensing to Royal Enfield / Bajaj</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent2)">Fleet/rental operators — one bike, all styles</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--accent2)">Rider training schools — multi-style single unit</li>
+      </ul>
+    </div>
+    <div style="background:rgba(245,200,66,0.05);border:1px solid rgba(245,200,66,0.2);padding:24px;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:16px;">THREATS</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--gold)">Damon or BMW may develop competing system</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--gold)">Regulatory approval for variable-geometry frame</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--gold)">Consumer skepticism about moving structural parts</li>
+        <li style="font-size:14px;color:var(--text);padding-left:16px;border-left:2px solid var(--gold)">EV disruption reducing ICE platform relevance</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 2 — 8 RIDING FAMILIES
+═══════════════════════════════════════════ -->
+<section id="families">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title">EIGHT RIDING <span>FAMILIES</span></div>
+  </div>
+
+  <!-- Ergonomic Triangle SVG overview -->
+  <div class="chart-wrap" style="margin-bottom:40px;">
+    <div class="chart-title">// Ergonomic Triangle Comparison — All 8 Families (S=Seat, H=Handlebar, P=Footpeg)</div>
+    <svg viewBox="0 0 1100 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- Family 1: Sport/Supersport — aggressive forward lean -->
+      <g transform="translate(30,20)">
+        <text x="60" y="15" fill="#ff4d00" font-size="10" text-anchor="middle" font-family="Space Mono">SPORT</text>
+        <!-- Seat -->
+        <circle cx="60" cy="150" r="5" fill="#ff4d00"/>
+        <text x="60" y="165" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <!-- Handlebar — far forward, low -->
+        <circle cx="95" cy="120" r="5" fill="#00c8ff"/>
+        <text x="100" y="115" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">H</text>
+        <!-- Footpeg — high rear -->
+        <circle cx="35" cy="130" r="5" fill="#b8ff00"/>
+        <text x="30" y="145" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="60,150 95,120 35,130" fill="rgba(255,77,0,0.15)" stroke="#ff4d00" stroke-width="1.5"/>
+      </g>
+      <!-- Family 2: Naked/Roadster -->
+      <g transform="translate(165,20)">
+        <text x="55" y="15" fill="#f5c842" font-size="10" text-anchor="middle" font-family="Space Mono">NAKED</text>
+        <circle cx="55" cy="155" r="5" fill="#ff4d00"/>
+        <circle cx="60" cy="105" r="5" fill="#00c8ff"/>
+        <circle cx="25" cy="155" r="5" fill="#b8ff00"/>
+        <text x="60" y="100" fill="#7a7a9a" font-size="9" font-family="Space Mono">H</text>
+        <text x="55" y="170" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <text x="20" y="170" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="55,155 60,105 25,155" fill="rgba(245,200,66,0.15)" stroke="#f5c842" stroke-width="1.5"/>
+      </g>
+      <!-- Family 3: Adventure -->
+      <g transform="translate(295,20)">
+        <text x="55" y="15" fill="#b8ff00" font-size="10" text-anchor="middle" font-family="Space Mono">ADV</text>
+        <circle cx="55" cy="140" r="5" fill="#ff4d00"/>
+        <circle cx="62" cy="88" r="5" fill="#00c8ff"/>
+        <circle cx="22" cy="150" r="5" fill="#b8ff00"/>
+        <text x="68" y="85" fill="#7a7a9a" font-size="9" font-family="Space Mono">H</text>
+        <text x="55" y="155" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <text x="18" y="165" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="55,140 62,88 22,150" fill="rgba(184,255,0,0.12)" stroke="#b8ff00" stroke-width="1.5"/>
+      </g>
+      <!-- Family 4: Touring -->
+      <g transform="translate(420,20)">
+        <text x="55" y="15" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">TOURING</text>
+        <circle cx="55" cy="145" r="5" fill="#ff4d00"/>
+        <circle cx="65" cy="85" r="5" fill="#00c8ff"/>
+        <circle cx="30" cy="165" r="5" fill="#b8ff00"/>
+        <text x="70" y="82" fill="#7a7a9a" font-size="9" font-family="Space Mono">H</text>
+        <text x="55" y="160" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <text x="25" y="180" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="55,145 65,85 30,165" fill="rgba(0,200,255,0.12)" stroke="#00c8ff" stroke-width="1.5"/>
+      </g>
+      <!-- Family 5: Cruiser -->
+      <g transform="translate(550,20)">
+        <text x="60" y="15" fill="#ff8c00" font-size="10" text-anchor="middle" font-family="Space Mono">CRUISER</text>
+        <circle cx="55" cy="175" r="5" fill="#ff4d00"/>
+        <circle cx="65" cy="115" r="5" fill="#00c8ff"/>
+        <circle cx="100" cy="175" r="5" fill="#b8ff00"/>
+        <text x="72" y="112" fill="#7a7a9a" font-size="9" font-family="Space Mono">H</text>
+        <text x="55" y="190" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <text x="105" y="190" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="55,175 65,115 100,175" fill="rgba(255,140,0,0.15)" stroke="#ff8c00" stroke-width="1.5"/>
+      </g>
+      <!-- Family 6: Sport-Touring -->
+      <g transform="translate(690,20)">
+        <text x="55" y="15" fill="#9b59ff" font-size="10" text-anchor="middle" font-family="Space Mono">S-TOUR</text>
+        <circle cx="55" cy="148" r="5" fill="#ff4d00"/>
+        <circle cx="80" cy="108" r="5" fill="#00c8ff"/>
+        <circle cx="28" cy="148" r="5" fill="#b8ff00"/>
+        <text x="85" y="105" fill="#7a7a9a" font-size="9" font-family="Space Mono">H</text>
+        <text x="55" y="163" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <text x="23" y="163" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="55,148 80,108 28,148" fill="rgba(155,89,255,0.15)" stroke="#9b59ff" stroke-width="1.5"/>
+      </g>
+      <!-- Family 7: Off-road -->
+      <g transform="translate(820,20)">
+        <text x="55" y="15" fill="#ff4d00" font-size="10" text-anchor="middle" font-family="Space Mono">OFFROAD</text>
+        <circle cx="55" cy="155" r="5" fill="#ff4d00"/>
+        <circle cx="58" cy="68" r="5" fill="#00c8ff"/>
+        <circle cx="30" cy="140" r="5" fill="#b8ff00"/>
+        <text x="63" y="65" fill="#7a7a9a" font-size="9" font-family="Space Mono">H</text>
+        <text x="55" y="170" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <text x="25" y="155" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="55,155 58,68 30,140" fill="rgba(255,77,0,0.12)" stroke="#ff4d00" stroke-width="1.5"/>
+      </g>
+      <!-- Family 8: Commuter -->
+      <g transform="translate(960,20)">
+        <text x="55" y="15" fill="#7a7a9a" font-size="10" text-anchor="middle" font-family="Space Mono">COMMUTER</text>
+        <circle cx="55" cy="158" r="5" fill="#ff4d00"/>
+        <circle cx="60" cy="100" r="5" fill="#00c8ff"/>
+        <circle cx="30" cy="158" r="5" fill="#b8ff00"/>
+        <text x="65" y="97" fill="#7a7a9a" font-size="9" font-family="Space Mono">H</text>
+        <text x="55" y="173" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">S</text>
+        <text x="25" y="173" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">P</text>
+        <polygon points="55,158 60,100 30,158" fill="rgba(122,122,154,0.15)" stroke="#7a7a9a" stroke-width="1.5"/>
+      </g>
+      <!-- Legend -->
+      <circle cx="30" cy="245" r="4" fill="#ff4d00"/>
+      <text x="40" y="249" fill="#7a7a9a" font-size="10" font-family="Space Mono">Seat</text>
+      <circle cx="90" cy="245" r="4" fill="#00c8ff"/>
+      <text x="100" y="249" fill="#7a7a9a" font-size="10" font-family="Space Mono">Handlebar</text>
+      <circle cx="190" cy="245" r="4" fill="#b8ff00"/>
+      <text x="200" y="249" fill="#7a7a9a" font-size="10" font-family="Space Mono">Footpeg</text>
+    </svg>
+  </div>
+
+  <div class="families-grid">
+    <!-- Family cards -->
+    <div class="family-card">
+      <div class="family-num">01</div>
+      <div class="family-name" style="color:var(--accent)">Sport / Supersport</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">835 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">24°</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">94 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,380 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Forward lean, rear-set pegs</span></div>
+      </div>
+    </div>
+    <div class="family-card">
+      <div class="family-num">02</div>
+      <div class="family-name" style="color:var(--gold)">Naked / Roadster</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">820 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">25° (baseline)</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">99 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,455 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Upright, mid-set pegs</span></div>
+      </div>
+    </div>
+    <div class="family-card">
+      <div class="family-num">03</div>
+      <div class="family-name" style="color:var(--accent3)">Adventure / Dual-sport</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">855 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">27°</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">112 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,510 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Upright, stand-friendly</span></div>
+      </div>
+    </div>
+    <div class="family-card">
+      <div class="family-num">04</div>
+      <div class="family-name" style="color:var(--accent2)">Touring / Luxury</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">820 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">29–30°</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">109 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,695 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Very upright, comfort-first</span></div>
+      </div>
+    </div>
+    <div class="family-card">
+      <div class="family-num">05</div>
+      <div class="family-name" style="color:#ff8c00">Cruiser / Power Cruiser</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">770 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">29°</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">124 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,620 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Feet-forward, reclined</span></div>
+      </div>
+    </div>
+    <div class="family-card">
+      <div class="family-num">06</div>
+      <div class="family-name" style="color:#9b59ff">Sport-Touring</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">830 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">24.3°</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">107 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,575 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Slight lean, mod. pegs</span></div>
+      </div>
+    </div>
+    <div class="family-card">
+      <div class="family-num">07</div>
+      <div class="family-name" style="color:var(--accent)">Off-road / Motocross</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">920 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">27°</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">120 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,480 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Standing, high bars</span></div>
+      </div>
+    </div>
+    <div class="family-card">
+      <div class="family-num">08</div>
+      <div class="family-name" style="color:var(--muted)">Standard / Commuter</div>
+      <div class="family-params">
+        <div class="param-row"><span class="param-key">Seat Height</span><span class="param-val">790 mm</span></div>
+        <div class="param-row"><span class="param-key">Rake</span><span class="param-val">26°</span></div>
+        <div class="param-row"><span class="param-key">Trail</span><span class="param-val">100 mm</span></div>
+        <div class="param-row"><span class="param-key">Wheelbase</span><span class="param-val">1,440 mm</span></div>
+        <div class="param-row"><span class="param-key">Posture</span><span class="param-val" style="font-size:10px">Neutral upright, low fatigue</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preset Displacement Matrix Heatmap -->
+  <h3 style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-top:48px;margin-bottom:16px;">ACTUATOR PRESET DISPLACEMENT MATRIX</h3>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:24px;">All values relative to Naked/Roadster baseline (zero reference). ECU stores these vectors as preset #1–8.</p>
+  <div style="overflow-x:auto;">
+  <table class="comp-table" style="min-width:700px">
+    <thead>
+      <tr>
+        <th>Family</th>
+        <th>Hbar Height (mm)</th>
+        <th>Hbar Reach (mm)</th>
+        <th>Peg Height (mm)</th>
+        <th>Peg Fwd/Aft (mm)</th>
+        <th>Seat Height (mm)</th>
+        <th>Rake Δ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="color:var(--accent)"><strong>Sport/Supersport</strong></td><td style="color:#ff6b6b">−80</td><td style="color:#69db7c">+40</td><td style="color:#69db7c">+40</td><td style="color:#69db7c">+60</td><td>0</td><td style="color:#ff6b6b">−2°</td></tr>
+      <tr><td style="color:var(--gold)"><strong>Naked/Roadster ★</strong></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0° (baseline)</td></tr>
+      <tr><td style="color:var(--accent3)"><strong>Adventure/Dual-sport</strong></td><td style="color:#69db7c">+40</td><td style="color:#ff6b6b">−30</td><td style="color:#ff6b6b">−20</td><td style="color:#ff6b6b">−20</td><td style="color:#69db7c">+35</td><td style="color:#69db7c">+3°</td></tr>
+      <tr><td style="color:var(--accent2)"><strong>Touring/Luxury</strong></td><td style="color:#69db7c">+70</td><td style="color:#ff6b6b">−50</td><td style="color:#ff6b6b">−30</td><td style="color:#ff6b6b">−30</td><td>0</td><td style="color:#69db7c">+5°</td></tr>
+      <tr><td style="color:#ff8c00"><strong>Cruiser</strong></td><td style="color:#69db7c">+30</td><td style="color:#ff4d00"><strong>−80</strong></td><td style="color:#ff6b6b">−40</td><td style="color:#ff4d00"><strong>−150</strong></td><td style="color:#ff6b6b">−50</td><td style="color:#69db7c">+5°</td></tr>
+      <tr><td style="color:#9b59ff"><strong>Sport-Touring</strong></td><td style="color:#ff6b6b">−20</td><td style="color:#69db7c">+20</td><td style="color:#69db7c">+10</td><td style="color:#69db7c">+30</td><td style="color:#69db7c">+10</td><td style="color:#ff6b6b">−1°</td></tr>
+      <tr><td style="color:var(--accent)"><strong>Off-road/Motocross</strong></td><td style="color:#69db7c">+60</td><td style="color:#ff6b6b">−20</td><td style="color:#ff6b6b">−40</td><td style="color:#69db7c">+10</td><td style="color:#69db7c"><strong>+100</strong></td><td style="color:#69db7c">+3°</td></tr>
+      <tr><td style="color:var(--muted)"><strong>Commuter</strong></td><td style="color:#69db7c">+10</td><td style="color:#ff6b6b">−10</td><td>0</td><td style="color:#ff6b6b">−10</td><td style="color:#ff6b6b">−30</td><td style="color:#69db7c">+2°</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 3 — SOLIDWORKS STEP-BY-STEP
+═══════════════════════════════════════════ -->
+<section id="solidworks">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title">SOLIDWORKS <span>DESIGN GUIDE</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:15px;max-width:700px;margin-bottom:48px;line-height:1.8;">
+    Complete step-by-step SolidWorks workflow for the AMMES system. Follow this sequence exactly — each part feeds into the next assembly. Total model tree: ~47 parts, 6 sub-assemblies, 1 top-level assembly.
+  </p>
+
+  <div class="sw-steps">
+
+    <!-- STEP 1 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">1</div></div>
+      <div class="step-content">
+        <div class="step-title">Parametric Baseline Frame Sketch</div>
+        <div class="step-file">📁 AMMES_01_BaseFrame.SLDPRT</div>
+        <div class="step-body">
+          Create a <strong>2D Layout Sketch</strong> in the Front Plane. This is the master sketch — all subsequent parts will reference these dimensions. Set all key measurements as <strong>global variables</strong> in the Equations Manager so they can be changed for different donor bikes.
+          <br><br>
+          Define geometry lines for: <strong>rear axle, swing-arm pivot, seat rail, head tube centerline (steering axis), front axle</strong>. Add rake angle (α) as a driven dimension referencing the global variable <code>rake_angle = 25deg</code>.
+        </div>
+        <div class="step-commands">
+          <span class="comment">// SolidWorks Equations Manager — Global Variables</span><br>
+          "rake_angle" = 25deg &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="comment">// adjustable 24–30°</span><br>
+          "wheelbase" = 1455mm &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="comment">// baseline Naked</span><br>
+          "seat_height" = 820mm<br>
+          "fork_offset" = 40mm &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span class="comment">// triple clamp offset</span><br>
+          "wheel_radius" = 305mm<br>
+          "trail" = "wheel_radius" * tan("rake_angle") - "fork_offset"<br>
+          <span class="comment">// trail auto-computes = 99mm at baseline ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">2</div></div>
+      <div class="step-content">
+        <div class="step-title">Eccentric Bearing Head Tube</div>
+        <div class="step-file">📁 AMMES_02_HeadTube_Eccentric.SLDPRT</div>
+        <div class="step-body">
+          This is the most critical part — the <strong>eccentric pivot bearing housing</strong> inserted in the head tube. The outer bore is fixed to the frame; the inner bore is offset by <strong>eccentricity e = 8mm</strong>. Rotating this eccentric shifts the steering axis, changing rake by ±6°.
+          <br><br>
+          <strong>Procedure:</strong> Start with a cylinder (OD = 54mm, Length = 80mm). Add an offset inner bore (ID = 32mm) with offset e from center. Create a <strong>circular pattern</strong> of 6 grease nipple holes (M6). Add a worm-gear tooth profile on the outer flange (module = 1.5, 40 teeth). Use <strong>Revolve Boss</strong> for main body, <strong>Cut-Extrude</strong> for bore and features.
+        </div>
+        <div class="step-commands">
+          <span class="comment">// SolidWorks feature sequence</span><br>
+          1. New Part → Right Plane sketch → Revolve Boss/Base<br>
+          &nbsp;&nbsp; Outer diameter: Ø54mm, Inner bore: Ø32mm offset 8mm<br>
+          2. Features → Reference Geometry → Axis (inner bore centerline)<br>
+          3. Insert → Design Library → Toolbox → ISO → Bearings<br>
+          &nbsp;&nbsp; Select: Deep Groove Ball Bearing 6004 (Ø32×Ø42×12mm)<br>
+          4. Worm gear flange: Sketch on top face → Extrude 12mm<br>
+          &nbsp;&nbsp; Gear teeth: Insert → Toolbox → Power Transmission → Worm Gear<br>
+          &nbsp;&nbsp; Module=1.5, Teeth=40, Pressure angle=20°<br>
+          5. Smart Dimension all critical dims → Fully Defined ✓
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">3</div></div>
+      <div class="step-content">
+        <div class="step-title">Worm-Gear Motor Mount Bracket</div>
+        <div class="step-file">📁 AMMES_03_RakeMotorBracket.SLDPRT</div>
+        <div class="step-body">
+          L-shaped bracket in <strong>6061-T6 aluminium</strong> that mounts the 12V worm-gear motor to the head tube. Must accommodate the motor shaft aligned with the eccentric gear ring. Use <strong>sheet metal features</strong> for the bracket base; <strong>Extruded Boss</strong> for mounting bosses. Key requirement: motor shaft must be <strong>concentric with worm gear axis</strong> — use mating references in assembly.
+        </div>
+        <div class="step-commands">
+          <span class="comment">// Material: 6061-T6 Aluminium (in SW: Tools → Material → Aluminium Alloys → 6061-T6)</span><br>
+          1. Sheet Metal feature → Base Flange, thickness = 5mm<br>
+          2. Edge Flange → 90° → height = 60mm (motor mounting face)<br>
+          3. Hole Wizard → M5 × 0.8 × 12mm → 4× motor mounting holes<br>
+          4. Extruded Cut → clearance hole Ø30mm (motor shaft passthrough)<br>
+          5. Fillet all inner corners R3mm (stress concentration reduction)<br>
+          6. Run: Simulation → Static → Apply 450N at bracket tip → check FOS > 2
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">4</div></div>
+      <div class="step-content">
+        <div class="step-title">Ballscrew Handlebar Vertical Actuator</div>
+        <div class="step-file">📁 AMMES_04_HandlebarActuator_V.SLDPRT</div>
+        <div class="step-body">
+          Linear actuator housing for <strong>±80mm vertical handlebar travel</strong>. Core mechanism: ballscrew assembly (Ø16mm, pitch 5mm/rev). The housing clamps to the top yoke. A bronze nut travels linearly along two stainless guide rods (Ø12mm) to prevent rotation. Design the housing with an <strong>IP65 sealed cavity</strong> using O-ring grooves.
+        </div>
+        <div class="step-commands">
+          <span class="comment">// Key dimensions</span><br>
+          Ballscrew: Ø16mm × 180mm travel length, pitch 5mm<br>
+          Motor shaft coupling: Ø12mm flexible jaw coupling<br>
+          Guide rods: 2× Ø12mm SS304, L=200mm, spaced 40mm apart<br>
+          Bronze nut: 30×30×25mm, M16×5 internal thread<br>
+          Housing: 60×60×220mm, 5mm wall, 6061-T6 Al<br>
+          O-ring groove: 2mm × 2.5mm, ID = housing bore − 1mm<br>
+          <span class="comment">// SW features: Extruded Boss → Extruded Cut → Linear Pattern (guide holes) → Revolve Cut (O-ring groove)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">5</div></div>
+      <div class="step-content">
+        <div class="step-title">Footpeg 3-Axis Actuator Assembly</div>
+        <div class="step-file">📁 AMMES_05_FootpegActuator.SLDASM</div>
+        <div class="step-body">
+          <strong>Sub-assembly</strong> combining two perpendicular linear actuators: vertical (±120mm, lead-screw) and fore-aft (±150mm, linear rail). The fore-aft axis rides on a <strong>dual stainless rail</strong> (20mm × 20mm profile). Design a <strong>cross-slide table</strong> style arrangement. Each axis has an independent BLDC motor and magnetic encoder. This is the highest-load actuator — guide rail rated for 600N.
+        </div>
+        <div class="step-commands">
+          <span class="comment">// Part files in this sub-assembly:</span><br>
+          AMMES_05a_VertActuatorBody.SLDPRT &nbsp; &nbsp;<span class="comment">// lead screw housing</span><br>
+          AMMES_05b_HorizRailBase.SLDPRT &nbsp; &nbsp; &nbsp;<span class="comment">// fore-aft rail plate</span><br>
+          AMMES_05c_SliderCarriage.SLDPRT &nbsp; &nbsp; <span class="comment">// cross-slide carriage</span><br>
+          AMMES_05d_FootpegBracket.SLDPRT &nbsp; &nbsp; <span class="comment">// peg attachment</span><br>
+          AMMES_05e_DetentSolenoid.SLDPRT &nbsp; &nbsp; <span class="comment">// parking lock</span><br>
+          <span class="comment">// Assembly mates: Coincident (rail-carriage), Limit Distance (travel stop), Concentric (lead-screw)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">6</div></div>
+      <div class="step-content">
+        <div class="step-title">Scissor-Lift Seat Actuator</div>
+        <div class="step-file">📁 AMMES_06_SeatActuator.SLDPRT + .SLDASM</div>
+        <div class="step-body">
+          Scissor-lift mechanism for ±60mm seat height adjustment. Four <strong>crossed links</strong> (length 120mm, Ø12mm pivot pins) driven by a central ballscrew. The single ballscrew translates two slider blocks in opposite directions, causing the scissors to expand or contract. Add a <strong>seat tilt worm pivot</strong> on the top plate (±8°). Load rating: 1000N — heaviest static load in the system.
+        </div>
+        <div class="step-commands">
+          <span class="comment">// Scissor link geometry</span><br>
+          Link length: 120mm, cross-angle at mid: 90° (gives max ±60mm lift)<br>
+          Pivot pin: Ø12mm × 20mm, grade 8.8 steel<br>
+          Slider: 40×20mm rectangular, PTFE lined bore<br>
+          Ballscrew: Ø16mm, pitch 5mm, dual-start (10mm/rev for speed)<br>
+          <span class="comment">// SolidWorks Motion Study → define slider couplings → run kinematic sim</span><br>
+          <span class="comment">// Verify: lift height vs ballscrew travel → should match ±60mm at ±75mm screw travel</span><br>
+          Seat tilt sub-axis: Worm gear pair (worm Ø20mm, wheel Ø80mm, ratio 40:1)
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">7</div></div>
+      <div class="step-content">
+        <div class="step-title">Handlebar Sweep (Pivot) Actuator</div>
+        <div class="step-file">📁 AMMES_07_HandlebarPivot.SLDPRT</div>
+        <div class="step-body">
+          Worm-gear rotary actuator for ±15° handlebar sweep (reach) adjustment. Mounts between the handlebar riser and the linear actuator carriage. Self-locking worm design (lead angle &lt; friction angle) means no brake needed — inherently safe. Housing must allow full ±15° rotation without fouling cables.
+        </div>
+        <div class="step-commands">
+          Worm: module 1.0, starts 1, Ø14mm, lead angle = 4.5° (self-locking ✓)<br>
+          Wheel: module 1.0, 40 teeth → ratio 40:1, Ø44mm<br>
+          Output shaft: Ø16mm, keyed (4×4 DIN 6885 key)<br>
+          Angular travel: 15° each side → worm rotates 600° total<br>
+          Housing bore: Ø20mm, split clamshell for assembly access<br>
+          <span class="comment">// SW: Toolbox → Worm Gear pair → set parameters → Insert into assembly → apply mates</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 8 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">8</div></div>
+      <div class="step-content">
+        <div class="step-title">ECU Mounting Box & CAN Bus Harness Routing</div>
+        <div class="step-file">📁 AMMES_08_ECU_Box.SLDPRT</div>
+        <div class="step-body">
+          IP65-rated aluminium enclosure for the central ECU. Size: 150×100×50mm. Design cable entry glands (5× M20 PG glands) for CAN bus trunk + 7 actuator branches. Mount between steering head and fuel tank. Include a <strong>heat sink</strong> on the bottom face (8 fins, 5mm thick, 30mm deep) for ECU thermal management.
+        </div>
+        <div class="step-commands">
+          Box: 150×100×50mm, 3mm wall, 6061-T6 Al (anodised)<br>
+          Lid: 148×98×3mm with M4 fasteners × 8 (sealing compressed O-ring)<br>
+          PG glands: 5× M20×1.5 thread, Ø6-12mm cable range<br>
+          Heat sink fins: 8 fins, pitch 8mm, fin H=30mm, fin T=4mm<br>
+          Mounting: 4× M6 stud through rubber isolators (vibration damping)<br>
+          <span class="comment">// SolidWorks Simulation: Thermal study → 10W dissipation → verify fin temps &lt; 70°C</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 9 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">9</div></div>
+      <div class="step-content">
+        <div class="step-title">Top-Level Assembly + Clearance Sweep Study</div>
+        <div class="step-file">📁 AMMES_TOP_ASSEMBLY.SLDASM</div>
+        <div class="step-body">
+          Insert all sub-assemblies and parts into the top-level assembly. Fix the frame as <strong>ground</strong>. Define all actuator motions as <strong>SolidWorks Motion</strong> sub-steps. Run the <strong>Interference Detection</strong> tool for each of the 8 preset positions to confirm zero part collisions. Then run <strong>Assembly Visualization</strong> with mass as colour to verify CoG shift between presets.
+        </div>
+        <div class="step-commands">
+          <span class="comment">// Assembly tree structure</span><br>
+          AMMES_TOP_ASSEMBLY.SLDASM<br>
+          ├── Donor_Frame_Modified.SLDPRT<br>
+          ├── AMMES_02_HeadTube_Eccentric.SLDPRT<br>
+          ├── AMMES_03_RakeMotorBracket.SLDPRT<br>
+          ├── AMMES_04_HandlebarActuator_V.SLDPRT<br>
+          ├── AMMES_07_HandlebarPivot.SLDPRT<br>
+          ├── AMMES_05_FootpegActuator.SLDASM (×2, mirrored L/R)<br>
+          ├── AMMES_06_SeatActuator.SLDASM<br>
+          └── AMMES_08_ECU_Box.SLDPRT<br>
+          <span class="comment">// Tools → Evaluate → Interference Detection → Run for all 8 presets</span><br>
+          <span class="comment">// Acceptable result: 0 interferences for each position ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 10 -->
+    <div class="sw-step">
+      <div class="step-num-col"><div class="step-circle">10</div></div>
+      <div class="step-content">
+        <div class="step-title">FEA — Static & Fatigue Analysis</div>
+        <div class="step-file">📁 AMMES_FEA_HeadTube.SLDASM (Simulation)</div>
+        <div class="step-body">
+          Priority FEA: <strong>eccentric head tube under peak front-wheel load</strong>. Apply 1302N (= 3.5 × 372N per report) at fork crown in the steering axis direction. Fixed constraint at head tube frame welds. Mesh with <strong>curvature-based mesh</strong>, element size 3mm in critical zones. Check: Von Mises stress &lt; 0.5× yield of 4130 chromoly steel (620 MPa yield → target &lt; 310 MPa). Also run <strong>fatigue study</strong>: fully reversed loading, R=-1, target life &gt; 10⁶ cycles.
+        </div>
+        <div class="step-commands">
+          Material: AISI 4130 Steel (620 MPa yield, 460 MPa endurance limit)<br>
+          Load: 1302N at fork crown, direction = along steering axis<br>
+          Fixtures: Fixed at 2 frame weld joints (simulate fillet welds)<br>
+          Mesh: Curvature-based, max element 5mm, min 1mm (stress concentrations)<br>
+          Studies to run:<br>
+          &nbsp;&nbsp;1. Static → Von Mises → verify FOS ≥ 2.0<br>
+          &nbsp;&nbsp;2. Fatigue (SN curve) → 10⁶ cycles → damage &lt; 1.0<br>
+          &nbsp;&nbsp;3. Frequency → modal → verify natural freq &gt; 30Hz<br>
+          <span class="comment">// Export: Report → PDF with all plots for thesis Section FEA</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end sw-steps -->
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 4 — 2D PART DRAWINGS
+═══════════════════════════════════════════ -->
+<section id="parts">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title">2D PART <span>DRAWINGS</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:40px;">ISO first-angle projection. All dimensions in mm unless noted. Tolerances per ISO 2768-m unless stated. Material callouts per EN standard.</p>
+
+  <div class="parts-grid">
+
+    <!-- PART 1: Eccentric Bearing Ring -->
+    <div class="part-drawing">
+      <div class="part-header">
+        <div class="part-name">Eccentric Head-Tube Bearing Ring</div>
+        <div class="part-num">DWG-AMMES-001 | Rev A</div>
+      </div>
+      <div class="drawing-canvas">
+        <svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+          <!-- Title block line -->
+          <line x1="0" y1="260" x2="420" y2="260" stroke="#2a2a3a" stroke-width="1"/>
+          <text x="10" y="275" fill="#7a7a9a" font-size="9" font-family="Space Mono">MATERIAL: EN 42CrMo4 (4140 Steel) | SURFACE: Ra 1.6 | HARDNESS: HRC 55-60</text>
+
+          <!-- Center lines -->
+          <line x1="210" y1="20" x2="210" y2="250" stroke="#ff4d00" stroke-width="0.5" stroke-dasharray="8,4"/>
+          <line x1="60" y1="130" x2="360" y2="130" stroke="#ff4d00" stroke-width="0.5" stroke-dasharray="8,4"/>
+
+          <!-- FRONT VIEW — circles -->
+          <!-- Outer circle (OD 54mm) -->
+          <circle cx="210" cy="130" r="90" fill="none" stroke="#e8e8f0" stroke-width="1.5"/>
+          <!-- Inner bore offset (eccentric — offset 8mm up) -->
+          <circle cx="210" cy="117" r="53" fill="none" stroke="#e8e8f0" stroke-width="1.5"/>
+          <!-- Bore center mark -->
+          <circle cx="210" cy="117" r="2" fill="#00c8ff"/>
+          <line x1="204" y1="117" x2="216" y2="117" stroke="#00c8ff" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <line x1="210" y1="111" x2="210" y2="123" stroke="#00c8ff" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <!-- Eccentricity arrow -->
+          <line x1="210" y1="130" x2="210" y2="117" stroke="#f5c842" stroke-width="1"/>
+          <text x="212" y="125" fill="#f5c842" font-size="9" font-family="Space Mono">e=8</text>
+
+          <!-- Worm gear teeth (simplified) -->
+          <circle cx="210" cy="130" r="96" fill="none" stroke="#7a7a9a" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <text x="315" y="85" fill="#7a7a9a" font-size="9" font-family="Space Mono">Z=40</text>
+          <text x="315" y="95" fill="#7a7a9a" font-size="9" font-family="Space Mono">m=1.5</text>
+
+          <!-- 6 grease holes at 60° -->
+          <circle cx="210" cy="45" r="4" fill="#b8ff00" stroke="#e8e8f0" stroke-width="0.8"/>
+          <circle cx="288" cy="84" r="4" fill="#b8ff00" stroke="#e8e8f0" stroke-width="0.8"/>
+          <circle cx="288" cy="176" r="4" fill="#b8ff00" stroke="#e8e8f0" stroke-width="0.8"/>
+          <circle cx="210" cy="215" r="4" fill="#b8ff00" stroke="#e8e8f0" stroke-width="0.8"/>
+          <circle cx="132" cy="176" r="4" fill="#b8ff00" stroke="#e8e8f0" stroke-width="0.8"/>
+          <circle cx="132" cy="84" r="4" fill="#b8ff00" stroke="#e8e8f0" stroke-width="0.8"/>
+          <text x="220" y="44" fill="#b8ff00" font-size="8" font-family="Space Mono">6× M6 DEEP 12</text>
+
+          <!-- Dimension lines -->
+          <!-- OD -->
+          <line x1="120" y1="220" x2="300" y2="220" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="120" y1="218" x2="120" y2="222" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="300" y1="218" x2="300" y2="222" stroke="#00c8ff" stroke-width="0.8"/>
+          <text x="210" y="232" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">Ø 54</text>
+          <!-- Bore ID -->
+          <line x1="157" y1="117" x2="263" y2="117" stroke="#00c8ff" stroke-width="0.8" opacity="0.5"/>
+          <text x="210" y="113" fill="#00c8ff" font-size="9" text-anchor="middle" font-family="Space Mono">Ø 32 H7</text>
+          <!-- Tolerance box -->
+          <rect x="155" y="105" width="110" height="14" fill="none" stroke="#00c8ff" stroke-width="0.5" opacity="0.4"/>
+
+          <!-- Width dimension (side view placeholder) -->
+          <text x="340" y="130" fill="#7a7a9a" font-size="9" font-family="Space Mono" text-anchor="middle">L=80</text>
+          <text x="340" y="140" fill="#7a7a9a" font-size="9" font-family="Space Mono" text-anchor="middle">SEE SIDE</text>
+        </svg>
+      </div>
+      <div class="part-specs">
+        <div class="spec-item"><div class="spec-key">Outer Ø</div><div class="spec-val">54 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Bore Ø</div><div class="spec-val">32 H7 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Eccentricity</div><div class="spec-val">8 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Length</div><div class="spec-val">80 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Worm Teeth</div><div class="spec-val">Z=40, m=1.5</div></div>
+        <div class="spec-item"><div class="spec-key">Material</div><div class="spec-val">42CrMo4</div></div>
+      </div>
+    </div>
+
+    <!-- PART 2: Scissor Link -->
+    <div class="part-drawing">
+      <div class="part-header">
+        <div class="part-name">Scissor-Lift Link Arm (×4 req'd)</div>
+        <div class="part-num">DWG-AMMES-002 | Rev A</div>
+      </div>
+      <div class="drawing-canvas">
+        <svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+          <line x1="0" y1="260" x2="420" y2="260" stroke="#2a2a3a" stroke-width="1"/>
+          <text x="10" y="275" fill="#7a7a9a" font-size="9" font-family="Space Mono">MATERIAL: S355 Steel | SURFACE: Ra 3.2 | QTY: 4 REQUIRED (2 pairs)</text>
+
+          <!-- Center lines -->
+          <line x1="60" y1="130" x2="370" y2="130" stroke="#ff4d00" stroke-width="0.5" stroke-dasharray="8,4"/>
+
+          <!-- Link arm — elongated bar with two end bores -->
+          <!-- Main body -->
+          <rect x="70" y="110" width="280" height="40" rx="0" fill="none" stroke="#e8e8f0" stroke-width="1.5"/>
+          <!-- End caps (rounded) -->
+          <circle cx="90" cy="130" r="20" fill="none" stroke="#e8e8f0" stroke-width="1.5"/>
+          <circle cx="330" cy="130" r="20" fill="none" stroke="#e8e8f0" stroke-width="1.5"/>
+          <!-- Bore at pivot 1 (left) -->
+          <circle cx="90" cy="130" r="6" fill="none" stroke="#00c8ff" stroke-width="1.5"/>
+          <line x1="84" y1="130" x2="96" y2="130" stroke="#ff4d00" stroke-width="0.5" stroke-dasharray="3,2"/>
+          <line x1="90" y1="124" x2="90" y2="136" stroke="#ff4d00" stroke-width="0.5" stroke-dasharray="3,2"/>
+          <!-- Bore at pivot 2 (right) -->
+          <circle cx="330" cy="130" r="6" fill="none" stroke="#00c8ff" stroke-width="1.5"/>
+          <line x1="324" y1="130" x2="336" y2="130" stroke="#ff4d00" stroke-width="0.5" stroke-dasharray="3,2"/>
+          <line x1="330" y1="124" x2="330" y2="136" stroke="#ff4d00" stroke-width="0.5" stroke-dasharray="3,2"/>
+
+          <!-- Mid slot (lightening + central pivot option) -->
+          <rect x="185" y="118" width="50" height="24" rx="12" fill="none" stroke="#7a7a9a" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="210" y="135" fill="#7a7a9a" font-size="8" text-anchor="middle" font-family="Space Mono">OPT'L</text>
+
+          <!-- Dimension: Overall length -->
+          <line x1="90" y1="165" x2="330" y2="165" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="90" y1="162" x2="90" y2="168" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="330" y1="162" x2="330" y2="168" stroke="#00c8ff" stroke-width="0.8"/>
+          <text x="210" y="177" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">120 (PIVOT C/C)</text>
+
+          <!-- Dimension: Width -->
+          <line x1="40" y1="110" x2="40" y2="150" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="38" y1="110" x2="42" y2="110" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="38" y1="150" x2="42" y2="150" stroke="#00c8ff" stroke-width="0.8"/>
+          <text x="30" y="132" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">40</text>
+
+          <!-- Bore diameter callout -->
+          <line x1="90" y1="95" x2="90" y2="120" stroke="#b8ff00" stroke-width="0.5" stroke-dasharray="2,2"/>
+          <text x="90" y="91" fill="#b8ff00" font-size="9" text-anchor="middle" font-family="Space Mono">Ø 12 H7</text>
+
+          <line x1="330" y1="95" x2="330" y2="120" stroke="#b8ff00" stroke-width="0.5" stroke-dasharray="2,2"/>
+          <text x="330" y="91" fill="#b8ff00" font-size="9" text-anchor="middle" font-family="Space Mono">Ø 12 H7</text>
+
+          <!-- Thickness callout -->
+          <text x="210" y="200" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">THICKNESS: 12mm | FILLET: R5 ALL INSIDE CORNERS</text>
+          <text x="210" y="215" fill="#f5c842" font-size="9" text-anchor="middle" font-family="Space Mono">LOAD RATING: 1000N AXIAL (FOS 2.5 at yield)</text>
+        </svg>
+      </div>
+      <div class="part-specs">
+        <div class="spec-item"><div class="spec-key">C/C Length</div><div class="spec-val">120 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Width</div><div class="spec-val">40 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Thickness</div><div class="spec-val">12 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Pivot Bore</div><div class="spec-val">Ø12 H7 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Load</div><div class="spec-val">1000 N</div></div>
+        <div class="spec-item"><div class="spec-key">Qty</div><div class="spec-val">4 per bike</div></div>
+      </div>
+    </div>
+
+    <!-- PART 3: Motor Bracket -->
+    <div class="part-drawing">
+      <div class="part-header">
+        <div class="part-name">Rake Motor L-Bracket</div>
+        <div class="part-num">DWG-AMMES-003 | Rev A</div>
+      </div>
+      <div class="drawing-canvas">
+        <svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+          <line x1="0" y1="260" x2="420" y2="260" stroke="#2a2a3a" stroke-width="1"/>
+          <text x="10" y="275" fill="#7a7a9a" font-size="9" font-family="Space Mono">MATERIAL: 6061-T6 Aluminium | ANODISE: Hard Anodise 25µm | Ra: 3.2</text>
+
+          <!-- L-bracket front view -->
+          <!-- Horizontal base plate -->
+          <rect x="60" y="160" width="220" height="30" fill="rgba(255,77,0,0.06)" stroke="#e8e8f0" stroke-width="1.5"/>
+          <!-- Vertical motor plate -->
+          <rect x="60" y="80" width="30" height="80" fill="rgba(255,77,0,0.06)" stroke="#e8e8f0" stroke-width="1.5"/>
+
+          <!-- 4× M5 motor holes on vertical face -->
+          <circle cx="75" cy="95" r="3.5" fill="none" stroke="#00c8ff" stroke-width="1.2"/>
+          <circle cx="75" cy="115" r="3.5" fill="none" stroke="#00c8ff" stroke-width="1.2"/>
+          <circle cx="75" cy="135" r="3.5" fill="none" stroke="#00c8ff" stroke-width="1.2"/>
+          <circle cx="75" cy="155" r="3.5" fill="none" stroke="#00c8ff" stroke-width="1.2"/>
+          <text x="30" y="128" fill="#00c8ff" font-size="9" text-anchor="middle" font-family="Space Mono">4×M5</text>
+          <text x="30" y="138" fill="#00c8ff" font-size="9" text-anchor="middle" font-family="Space Mono">×12 DP</text>
+
+          <!-- Clearance hole on horizontal (2× M8 mounting) -->
+          <circle cx="120" cy="175" r="5" fill="none" stroke="#b8ff00" stroke-width="1.2"/>
+          <circle cx="220" cy="175" r="5" fill="none" stroke="#b8ff00" stroke-width="1.2"/>
+          <text x="170" y="205" fill="#b8ff00" font-size="9" text-anchor="middle" font-family="Space Mono">2× Ø9 THRU (M8 CLEARANCE)</text>
+
+          <!-- Motor shaft clearance hole on vertical face -->
+          <circle cx="75" cy="120" r="12" fill="none" stroke="#f5c842" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="108" y="105" fill="#f5c842" font-size="9" font-family="Space Mono">Ø30 THRU</text>
+          <text x="108" y="115" fill="#f5c842" font-size="9" font-family="Space Mono">(SHAFT CLEARANCE)</text>
+
+          <!-- Fillet callout -->
+          <text x="100" y="157" fill="#7a7a9a" font-size="9" font-family="Space Mono">R8 (INSIDE)</text>
+
+          <!-- Dimensions -->
+          <!-- Base length -->
+          <line x1="60" y1="205" x2="280" y2="205" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="60" y1="202" x2="60" y2="208" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="280" y1="202" x2="280" y2="208" stroke="#00c8ff" stroke-width="0.8"/>
+          <text x="170" y="217" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">220</text>
+
+          <!-- Vertical height -->
+          <line x1="340" y1="80" x2="340" y2="190" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="337" y1="80" x2="343" y2="80" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="337" y1="190" x2="343" y2="190" stroke="#00c8ff" stroke-width="0.8"/>
+          <text x="360" y="138" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">110</text>
+
+          <!-- Thickness callout -->
+          <text x="210" y="100" fill="#7a7a9a" font-size="9" font-family="Space Mono">T=5mm (BOTH LEGS)</text>
+        </svg>
+      </div>
+      <div class="part-specs">
+        <div class="spec-item"><div class="spec-key">Base Length</div><div class="spec-val">220 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Vert Height</div><div class="spec-val">110 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Thickness</div><div class="spec-val">5 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Motor Holes</div><div class="spec-val">4× M5×12</div></div>
+        <div class="spec-item"><div class="spec-key">Shaft Bore</div><div class="spec-val">Ø30 thru</div></div>
+        <div class="spec-item"><div class="spec-key">Material</div><div class="spec-val">6061-T6 Al</div></div>
+      </div>
+    </div>
+
+    <!-- PART 4: Ballscrew Actuator Housing -->
+    <div class="part-drawing">
+      <div class="part-header">
+        <div class="part-name">Handlebar Linear Actuator Housing</div>
+        <div class="part-num">DWG-AMMES-004 | Rev A</div>
+      </div>
+      <div class="drawing-canvas">
+        <svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+          <line x1="0" y1="260" x2="420" y2="260" stroke="#2a2a3a" stroke-width="1"/>
+          <text x="10" y="275" fill="#7a7a9a" font-size="9" font-family="Space Mono">MATERIAL: 6061-T6 Aluminium | IP65 SEALED | O-RING: NBR 70 Shore</text>
+
+          <!-- SIDE VIEW (cross section) - rectangular housing -->
+          <!-- Outer walls -->
+          <rect x="80" y="40" width="60" height="200" fill="rgba(0,200,255,0.04)" stroke="#e8e8f0" stroke-width="1.5"/>
+          <!-- Wall thickness hatching -->
+          <line x1="80" y1="40" x2="90" y2="50" stroke="#7a7a9a" stroke-width="0.5"/>
+          <line x1="80" y1="55" x2="90" y2="65" stroke="#7a7a9a" stroke-width="0.5"/>
+          <line x1="80" y1="70" x2="90" y2="80" stroke="#7a7a9a" stroke-width="0.5"/>
+          <line x1="130" y1="40" x2="140" y2="50" stroke="#7a7a9a" stroke-width="0.5"/>
+          <line x1="130" y1="55" x2="140" y2="65" stroke="#7a7a9a" stroke-width="0.5"/>
+          <!-- Inner bore (ballscrew path) -->
+          <rect x="88" y="48" width="44" height="184" fill="none" stroke="#00c8ff" stroke-width="1" stroke-dasharray="3,2"/>
+          <!-- Guide rod bores (2 × Ø12) -->
+          <circle cx="95" cy="60" r="5" fill="none" stroke="#b8ff00" stroke-width="1.2"/>
+          <circle cx="125" cy="60" r="5" fill="none" stroke="#b8ff00" stroke-width="1.2"/>
+          <circle cx="95" cy="220" r="5" fill="none" stroke="#b8ff00" stroke-width="1.2"/>
+          <circle cx="125" cy="220" r="5" fill="none" stroke="#b8ff00" stroke-width="1.2"/>
+          <text x="155" y="63" fill="#b8ff00" font-size="9" font-family="Space Mono">2× Ø12 H7</text>
+          <text x="155" y="73" fill="#b8ff00" font-size="9" font-family="Space Mono">(GUIDE RODS)</text>
+
+          <!-- O-ring grooves -->
+          <rect x="80" y="44" width="60" height="4" fill="none" stroke="#f5c842" stroke-width="1"/>
+          <rect x="80" y="232" width="60" height="4" fill="none" stroke="#f5c842" stroke-width="1"/>
+          <text x="155" y="48" fill="#f5c842" font-size="9" font-family="Space Mono">O-RING GROOVE</text>
+          <text x="155" y="238" fill="#f5c842" font-size="9" font-family="Space Mono">O-RING GROOVE</text>
+          <text x="155" y="248" fill="#f5c842" font-size="9" font-family="Space Mono">2mm × 2.5mm DEEP</text>
+
+          <!-- Height dim -->
+          <line x1="35" y1="40" x2="35" y2="240" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="32" y1="40" x2="38" y2="40" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="32" y1="240" x2="38" y2="240" stroke="#00c8ff" stroke-width="0.8"/>
+          <text x="20" y="143" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono" transform="rotate(-90,20,143)">220</text>
+
+          <!-- Width dim -->
+          <line x1="80" y1="18" x2="140" y2="18" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="80" y1="15" x2="80" y2="21" stroke="#00c8ff" stroke-width="0.8"/>
+          <line x1="140" y1="15" x2="140" y2="21" stroke="#00c8ff" stroke-width="0.8"/>
+          <text x="110" y="14" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">60</text>
+
+          <!-- Wall thickness -->
+          <text x="190" y="140" fill="#7a7a9a" font-size="9" font-family="Space Mono">WALL T=8mm</text>
+          <text x="190" y="152" fill="#7a7a9a" font-size="9" font-family="Space Mono">BORE: 44×44mm</text>
+          <text x="190" y="164" fill="#7a7a9a" font-size="9" font-family="Space Mono">TRAVEL: ±80mm</text>
+
+          <!-- Bronze nut callout -->
+          <rect x="95" y="125" width="30" height="20" fill="rgba(184,255,0,0.1)" stroke="#b8ff00" stroke-width="1"/>
+          <text x="240" y="118" fill="#b8ff00" font-size="9" font-family="Space Mono">BRONZE NUT</text>
+          <text x="240" y="128" fill="#b8ff00" font-size="9" font-family="Space Mono">30×30×25mm</text>
+          <text x="240" y="138" fill="#b8ff00" font-size="9" font-family="Space Mono">M16×5 INTERNAL</text>
+          <line x1="125" y1="135" x2="240" y2="135" stroke="#b8ff00" stroke-width="0.5" stroke-dasharray="3,2"/>
+        </svg>
+      </div>
+      <div class="part-specs">
+        <div class="spec-item"><div class="spec-key">Housing OD</div><div class="spec-val">60×60 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Length</div><div class="spec-val">220 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Wall Thick</div><div class="spec-val">8 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Guide Bores</div><div class="spec-val">2× Ø12 H7</div></div>
+        <div class="spec-item"><div class="spec-key">Travel</div><div class="spec-val">±80 mm</div></div>
+        <div class="spec-item"><div class="spec-key">Seal</div><div class="spec-val">IP65 O-ring</div></div>
+      </div>
+    </div>
+
+  </div><!-- end parts-grid -->
+
+  <!-- Footpeg Rail full-width -->
+  <div class="part-drawing" style="margin-top:32px;">
+    <div class="part-header">
+      <div class="part-name">Footpeg Dual-Rail Cross-Slide Assembly — Plan View</div>
+      <div class="part-num">DWG-AMMES-005 | Rev A</div>
+    </div>
+    <div class="drawing-canvas">
+      <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+        <line x1="0" y1="200" x2="900" y2="200" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="10" y="215" fill="#7a7a9a" font-size="9" font-family="Space Mono">MATERIAL: SS304 RAILS | 6061-T6 CARRIAGE | LOAD: 600N COMBINED | TRAVEL: 150mm F/AFT × 120mm VERT</text>
+
+        <!-- Rail base plate -->
+        <rect x="40" y="60" width="820" height="80" rx="4" fill="rgba(0,200,255,0.04)" stroke="#e8e8f0" stroke-width="1.5"/>
+        <!-- Rail 1 (top) -->
+        <rect x="40" y="68" width="820" height="18" fill="rgba(255,77,0,0.1)" stroke="#ff4d00" stroke-width="1.2"/>
+        <text x="465" y="80" fill="#ff4d00" font-size="10" text-anchor="middle" font-family="Space Mono">SS304 GUIDE RAIL — 20×20mm — L=350mm</text>
+        <!-- Rail 2 (bottom) -->
+        <rect x="40" y="114" width="820" height="18" fill="rgba(255,77,0,0.1)" stroke="#ff4d00" stroke-width="1.2"/>
+        <text x="465" y="126" fill="#ff4d00" font-size="10" text-anchor="middle" font-family="Space Mono">SS304 GUIDE RAIL — 20×20mm — L=350mm</text>
+
+        <!-- Carriage block (current position) -->
+        <rect x="380" y="58" width="140" height="84" fill="rgba(184,255,0,0.08)" stroke="#b8ff00" stroke-width="1.5"/>
+        <text x="450" y="97" fill="#b8ff00" font-size="10" text-anchor="middle" font-family="Space Mono">CARRIAGE</text>
+        <text x="450" y="108" fill="#b8ff00" font-size="9" text-anchor="middle" font-family="Space Mono">140×84×30mm</text>
+
+        <!-- Lead screw (center) -->
+        <line x1="40" y1="100" x2="860" y2="100" stroke="#f5c842" stroke-width="1" stroke-dasharray="5,3"/>
+        <text x="150" y="97" fill="#f5c842" font-size="9" text-anchor="middle" font-family="Space Mono">LEAD SCREW Ø16 P5</text>
+
+        <!-- Travel dimension arrows -->
+        <line x1="380" y1="170" x2="520" y2="170" stroke="#00c8ff" stroke-width="0.8"/>
+        <line x1="520" y1="168" x2="520" y2="172" stroke="#00c8ff" stroke-width="0.8"/>
+        <line x1="380" y1="168" x2="380" y2="172" stroke="#00c8ff" stroke-width="0.8"/>
+        <text x="450" y="183" fill="#00c8ff" font-size="9" text-anchor="middle" font-family="Space Mono">CARRIAGE 140mm</text>
+
+        <!-- Total travel -->
+        <line x1="40" y1="155" x2="860" y2="155" stroke="#00c8ff" stroke-width="0.8" opacity="0.5"/>
+        <line x1="40" y1="152" x2="40" y2="158" stroke="#00c8ff" stroke-width="0.8"/>
+        <line x1="860" y1="152" x2="860" y2="158" stroke="#00c8ff" stroke-width="0.8"/>
+        <text x="465" y="148" fill="#00c8ff" font-size="10" text-anchor="middle" font-family="Space Mono">TOTAL RAIL LENGTH = 350mm | USABLE TRAVEL = 150mm (±75mm FROM CENTRE)</text>
+
+        <!-- Rail width -->
+        <line x1="15" y1="68" x2="15" y2="132" stroke="#00c8ff" stroke-width="0.8"/>
+        <line x1="12" y1="68" x2="18" y2="68" stroke="#00c8ff" stroke-width="0.8"/>
+        <line x1="12" y1="132" x2="18" y2="132" stroke="#00c8ff" stroke-width="0.8"/>
+        <text x="8" y="102" fill="#00c8ff" font-size="9" text-anchor="middle" font-family="Space Mono" transform="rotate(-90,8,102)">64</text>
+        <text x="875" y="95" fill="#7a7a9a" font-size="9" font-family="Space Mono">RAIL</text>
+        <text x="875" y="105" fill="#7a7a9a" font-size="9" font-family="Space Mono">SPACING:</text>
+        <text x="875" y="115" fill="#00c8ff" font-size="9" font-family="Space Mono">40mm</text>
+      </svg>
+    </div>
+    <div class="part-specs" style="grid-template-columns:repeat(6,1fr)">
+      <div class="spec-item"><div class="spec-key">Rail Length</div><div class="spec-val">350 mm</div></div>
+      <div class="spec-item"><div class="spec-key">Rail Section</div><div class="spec-val">20×20 mm</div></div>
+      <div class="spec-item"><div class="spec-key">Rail Spacing</div><div class="spec-val">40 mm C/C</div></div>
+      <div class="spec-item"><div class="spec-key">Travel F/Aft</div><div class="spec-val">±75 mm</div></div>
+      <div class="spec-item"><div class="spec-key">Load Rating</div><div class="spec-val">600 N</div></div>
+      <div class="spec-item"><div class="spec-key">Material</div><div class="spec-val">SS304 Rails</div></div>
+    </div>
+  </div>
+
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 5 — BOM
+═══════════════════════════════════════════ -->
+<section id="bom">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-title">BILL OF <span>MATERIALS</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:32px;">Complete BOM for one AMMES system (excluding donor motorcycle). Quantities per bike unless noted. Prices are INR estimates for Indian sourcing (2025).</p>
+
+  <table class="bom-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Part Description</th>
+        <th>Part No.</th>
+        <th>Material / Spec</th>
+        <th>Qty</th>
+        <th>Est. Mass (g)</th>
+        <th>Est. Cost (₹)</th>
+        <th>Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="cat-row"><td colspan="8">A — ECCENTRIC RAKE ACTUATOR ASSEMBLY</td></tr>
+      <tr><td>1</td><td>Eccentric Bearing Ring</td><td>AMMES-001</td><td>42CrMo4, HRC55</td><td>1</td><td>620</td><td>4,500</td><td>Custom machined</td></tr>
+      <tr><td>2</td><td>Deep Groove Ball Bearing 6004</td><td>SKF-6004-2RS</td><td>Chrome steel AISI 52100</td><td>2</td><td>80</td><td>320</td><td>SKF / FAG</td></tr>
+      <tr><td>3</td><td>Worm-Gear Motor 12V 45W</td><td>WGM-12-45</td><td>DC, 15rpm output, IP54</td><td>1</td><td>850</td><td>3,200</td><td>Bholanath / Greaves</td></tr>
+      <tr><td>4</td><td>Motor Mount Bracket (L-shape)</td><td>AMMES-003</td><td>6061-T6, Hard anodised</td><td>1</td><td>280</td><td>800</td><td>Custom machined</td></tr>
+      <tr><td>5</td><td>Worm Shaft (module 1.5)</td><td>AMMES-003W</td><td>20MnCr5, case hardened</td><td>1</td><td>190</td><td>600</td><td>Custom machined</td></tr>
+      <tr><td>6</td><td>Angular Position Sensor (Hall)</td><td>MLX90316</td><td>±180°, 12-bit, 5V</td><td>1</td><td>5</td><td>450</td><td>Mouser / DigiKey</td></tr>
+      <tr><td>7</td><td>M6 × 20 Grease Nipple</td><td>GN-M6</td><td>Steel, zinc plated</td><td>6</td><td>12</td><td>60</td><td>Local hardware</td></tr>
+
+      <tr class="cat-row"><td colspan="8">B — HANDLEBAR ACTUATOR ASSEMBLY</td></tr>
+      <tr><td>8</td><td>Ballscrew Nut 16×5 (linear)</td><td>BS-16-5-GN</td><td>Carbon steel, preloaded</td><td>1</td><td>120</td><td>1,200</td><td>THK / Hiwin via distributor</td></tr>
+      <tr><td>9</td><td>Ballscrew Shaft Ø16, L=200mm</td><td>BS-16-200</td><td>Carbon steel, ground</td><td>1</td><td>380</td><td>1,800</td><td>THK / Hiwin via distributor</td></tr>
+      <tr><td>10</td><td>Handlebar Actuator Housing</td><td>AMMES-004</td><td>6061-T6, IP65</td><td>1</td><td>520</td><td>2,200</td><td>Custom machined</td></tr>
+      <tr><td>11</td><td>SS304 Guide Rod Ø12 × 200mm</td><td>GR-12-200</td><td>SS304, h6 tolerance</td><td>2</td><td>180</td><td>400</td><td>Misumi India</td></tr>
+      <tr><td>12</td><td>BLDC Motor 12V 30W</td><td>BLDC-30W</td><td>Brushless, 3000rpm, encoder</td><td>1</td><td>420</td><td>2,800</td><td>Leadshine / Servo dynamics</td></tr>
+      <tr><td>13</td><td>Magnetic Linear Encoder (0.1mm)</td><td>AMS-LIN-100</td><td>AMS AS5311, 12-bit</td><td>1</td><td>8</td><td>680</td><td>Mouser</td></tr>
+      <tr><td>14</td><td>Electromagnetic Brake 12V</td><td>EMB-12-30N</td><td>Spring-engaged, 30Nm</td><td>1</td><td>340</td><td>2,400</td><td>Kendrion / local</td></tr>
+      <tr><td>15</td><td>Worm Gear Pivot (±15°)</td><td>AMMES-007</td><td>POM housing, steel worm</td><td>1</td><td>280</td><td>1,600</td><td>Custom + stock gears</td></tr>
+      <tr><td>16</td><td>NBR O-Ring Kit (housing seal)</td><td>OR-KIT-A</td><td>NBR 70 Shore, 6 sizes</td><td>1</td><td>25</td><td>120</td><td>Freudenberg / local</td></tr>
+
+      <tr class="cat-row"><td colspan="8">C — FOOTPEG ACTUATOR ASSEMBLY (×2 SIDES)</td></tr>
+      <tr><td>17</td><td>SS304 Dual-Rail (20×20mm)</td><td>RAIL-20-350</td><td>SS304, L=350mm, ground</td><td>4</td><td>760</td><td>1,800</td><td>Misumi India</td></tr>
+      <tr><td>18</td><td>Linear Rail Carriage (SBR20UU)</td><td>SBR20UU</td><td>Open linear bearing</td><td>4</td><td>320</td><td>1,200</td><td>Hiwin / HGW series</td></tr>
+      <tr><td>19</td><td>Lead Screw Ø16 P5 L=400mm</td><td>LS-16-5-400</td><td>Carbon steel, trapezoidal</td><td>2</td><td>580</td><td>1,400</td><td>Misumi India</td></tr>
+      <tr><td>20</td><td>BLDC Motor 12V 40W (footpeg)</td><td>BLDC-40W</td><td>Brushless, 3000rpm, encoder</td><td>4</td><td>520</td><td>2,800</td><td>Leadshine</td></tr>
+      <tr><td>21</td><td>Footpeg Cross-Slide Carriage</td><td>AMMES-005C</td><td>6061-T6</td><td>2</td><td>680</td><td>2,600</td><td>Custom machined</td></tr>
+      <tr><td>22</td><td>Detent Pin Lock (solenoid)</td><td>SOL-6N-12V</td><td>12V, 6N pull, spring return</td><td>2</td><td>85</td><td>560</td><td>Johnson Electric</td></tr>
+      <tr><td>23</td><td>Footpeg Adapter Bracket</td><td>AMMES-005D</td><td>S355 steel, zinc plated</td><td>2</td><td>340</td><td>800</td><td>Custom machined</td></tr>
+
+      <tr class="cat-row"><td colspan="8">D — SEAT ACTUATOR ASSEMBLY</td></tr>
+      <tr><td>24</td><td>Scissor Link Arms (×4 per side)</td><td>AMMES-002</td><td>S355 steel</td><td>4</td><td>480</td><td>1,600</td><td>Custom machined</td></tr>
+      <tr><td>25</td><td>Pivot Pin Ø12 × 25mm</td><td>PIN-12-25</td><td>4140 steel, case hardened</td><td>8</td><td>72</td><td>400</td><td>Custom / stock</td></tr>
+      <tr><td>26</td><td>Scissor Ballscrew Ø16 Dual-Start</td><td>BS-16-D-200</td><td>Carbon steel, 10mm/rev</td><td>1</td><td>360</td><td>2,200</td><td>THK distributor</td></tr>
+      <tr><td>27</td><td>BLDC Motor 12V 35W (seat)</td><td>BLDC-35W</td><td>Brushless, encoder</td><td>1</td><td>480</td><td>2,600</td><td>Leadshine</td></tr>
+      <tr><td>28</td><td>Dual Mechanical Lock (redundant)</td><td>LOCK-DL-12V</td><td>12V release, spring latch</td><td>2</td><td>180</td><td>1,200</td><td>Custom</td></tr>
+      <tr><td>29</td><td>Jam Detection Load Cell</td><td>LC-500N</td><td>500N, 4-wire, 1mV/V</td><td>1</td><td>45</td><td>800</td><td>HBM / Utilcell</td></tr>
+
+      <tr class="cat-row"><td colspan="8">E — ELECTRONICS & ECU</td></tr>
+      <tr><td>30</td><td>Central ECU Board (custom)</td><td>ECU-AMMES-v1</td><td>STM32F4 core, CAN2.0B</td><td>1</td><td>180</td><td>8,500</td><td>Custom PCB + assembly</td></tr>
+      <tr><td>31</td><td>ECU Enclosure IP65</td><td>AMMES-008</td><td>6061-T6, hard anodised</td><td>1</td><td>620</td><td>2,800</td><td>Custom machined</td></tr>
+      <tr><td>32</td><td>6-Axis IMU Module</td><td>ICM-42688-P</td><td>±2000°/s gyro, ±16g acc</td><td>1</td><td>3</td><td>1,200</td><td>Mouser</td></tr>
+      <tr><td>33</td><td>CAN Bus Transceiver (SN65HVD230)</td><td>CAN-XCVR</td><td>3.3V, ISO 11898-2</td><td>8</td><td>2</td><td>80</td><td>TI / Mouser</td></tr>
+      <tr><td>34</td><td>CAN Bus Wiring Harness (7 branch)</td><td>CAN-HARNESS</td><td>Twisted pair, 120Ω term.</td><td>1</td><td>480</td><td>2,400</td><td>Custom assembly</td></tr>
+      <tr><td>35</td><td>8-Position Mode Selector Switch</td><td>SW-ROT-8P</td><td>Rotary, IP67, handlebar mount</td><td>1</td><td>85</td><td>1,800</td><td>Apem / local</td></tr>
+      <tr><td>36</td><td>GPS / Speed Module (NEO-M8N)</td><td>GPS-M8N</td><td>±1m, UART, 10Hz</td><td>1</td><td>12</td><td>1,600</td><td>u-blox distributor</td></tr>
+      <tr><td>37</td><td>Brake Pressure Sensor</td><td>PS-10BAR</td><td>0–10 bar, 4-20mA</td><td>2</td><td>45</td><td>1,200</td><td>Keller / Gems</td></tr>
+      <tr><td>38</td><td>TPS Interface (throttle)</td><td>TPS-ADC</td><td>0–5V analog input</td><td>1</td><td>8</td><td>200</td><td>Stock ECU tap</td></tr>
+      <tr><td>39</td><td>12V→5V DC-DC Converter (10A)</td><td>DCDC-10A</td><td>Buck converter, 85% eff.</td><td>1</td><td>120</td><td>800</td><td>MEAN WELL</td></tr>
+      <tr><td>40</td><td>Rider Display (OLED 1.3")</td><td>OLED-128-64</td><td>SSD1306, I²C, mode display</td><td>1</td><td>15</td><td>350</td><td>Mouser</td></tr>
+
+      <tr class="cat-row"><td colspan="8">F — FASTENERS & HARDWARE</td></tr>
+      <tr><td>41</td><td>M5 Socket Head Cap Screws (DIN 912)</td><td>M5-SHC-VAR</td><td>12.9 grade, zinc</td><td>40</td><td>80</td><td>200</td><td>Local hardware</td></tr>
+      <tr><td>42</td><td>M6 Socket Head Cap Screws</td><td>M6-SHC-VAR</td><td>12.9 grade, zinc</td><td>30</td><td>120</td><td>180</td><td>Local hardware</td></tr>
+      <tr><td>43</td><td>M8 Socket Head Cap Screws</td><td>M8-SHC-VAR</td><td>12.9 grade, zinc</td><td>20</td><td>160</td><td>200</td><td>Local hardware</td></tr>
+      <tr><td>44</td><td>Anti-vibration Rubber Mounts</td><td>RVM-M6-A</td><td>NR rubber, M6, 15 Shore D</td><td>8</td><td>120</td><td>640</td><td>Paulstra / local</td></tr>
+      <tr><td>45</td><td>Structural Reinforcement Gussets</td><td>AMMES-GUSS</td><td>S355, 5mm laser cut</td><td>4</td><td>1200</td><td>3,200</td><td>Custom fabricated</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Cost Summary -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px;">
+    <div class="market-card" style="border-left-color:var(--accent3)">
+      <div class="card-title">Custom Machined Parts</div>
+      <div class="card-value" style="font-size:32px">₹22,300</div>
+      <div class="card-desc">13 custom parts. Local machine shop or college workshop fabrication.</div>
+    </div>
+    <div class="market-card" style="border-left-color:var(--accent2)">
+      <div class="card-title">Actuators & Motors</div>
+      <div class="card-value" style="font-size:32px">₹28,400</div>
+      <div class="card-desc">7 motors total (BLDC + worm gear). Major cost centre.</div>
+    </div>
+    <div class="market-card" style="border-left-color:var(--gold)">
+      <div class="card-title">Electronics & ECU</div>
+      <div class="card-value" style="font-size:32px">₹17,130</div>
+      <div class="card-desc">Custom PCB + sensors + harness. STM32-based ECU.</div>
+    </div>
+    <div class="market-card" style="border-left-color:var(--accent)">
+      <div class="card-title">Total BOM Cost</div>
+      <div class="card-value" style="font-size:32px">~₹78K</div>
+      <div class="card-desc">Prototype BOM, single unit. Series production target: ₹35K–40K.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 6 — ROADMAP
+═══════════════════════════════════════════ -->
+<section id="roadmap">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <div class="section-title">PROTOTYPE <span>ROADMAP</span></div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-phase">Phase 1 / Weeks 1–6</div>
+      <div class="tl-title">Parametric CAD & Clearance Verification</div>
+      <div class="tl-duration">6W</div>
+      <div class="tl-body">Build full parametric SolidWorks assembly using global variables. Model all 8 preset positions. Run interference detection for each position — target: zero collisions. Output: validated CAD assembly with mass properties report for all 8 presets. Donor bike: KTM Duke 390 or Honda CB500F frame dimensions as reference.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 2 / Weeks 7–10</div>
+      <div class="tl-title">FEA — Head Tube & Scissor Lift</div>
+      <div class="tl-duration">4W</div>
+      <div class="tl-body">Priority: eccentric head tube static + fatigue FEA under 1302N front load. Secondary: scissor-lift under 1000N seat load. Material selection confirmation: 4130 chromoly vs 42CrMo4 for eccentric ring, 6061-T6 vs 7075 for housings. Output: FEA report with contour plots, FOS tables, fatigue life estimate.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 3 / Weeks 11–16</div>
+      <div class="tl-title">Actuator Bench Test Rigs</div>
+      <div class="tl-duration">6W</div>
+      <div class="tl-body">Build individual test rigs for each actuator type. Instrument with load cells and encoders. Measure actual force vs. theoretical, response time, positioning repeatability (target ±0.5mm), and thermal rise at sustained load. All 7 actuator channels verified against spec before integration. Use college workshop + GTX 1650 Ti for real-time data logging (Python + serial).</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 4 / Weeks 17–24</div>
+      <div class="tl-title">Static Mock-Up (Non-Running)</div>
+      <div class="tl-duration">8W</div>
+      <div class="tl-body">Install all actuators on a modified donor frame (static, no engine). Wire ECU + CAN bus. Test all 8 mode switches manually and via mode selector. Validate ergonomic triangle positions against Table 3 targets (±5mm tolerance). Rider sit-and-check with angle gauge measurements. Identify any clearance issues or cable routing problems.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 5 / Weeks 25–36</div>
+      <div class="tl-title">Powered Prototype — Full Integration</div>
+      <div class="tl-duration">12W</div>
+      <div class="tl-body">Integrate AMMES system into running motorcycle. Commission ECU firmware with all safety interlocks. Test 8-mode switching at rest (vehicle stationary). Verify speed inhibit (>40km/h block) and rake inhibit (>15km/h block). Check power draw — target &lt;195W peak. Log 500 transformation cycles for durability baseline.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Phase 6 / Weeks 37–40</div>
+      <div class="tl-title">Validation Rides & Thesis Data</div>
+      <div class="tl-duration">4W</div>
+      <div class="tl-body">Low-speed riding trials across all 8 modes. Geometric validation: angle gauge + tape vs Table 1 targets. Posture validation: OpenPose photogrammetry — extract hip (70–110°), knee (70–120°), elbow (80–130°) angles. Online validation: cycle-ergo.com comparison. Rider survey (comfort, feel, confidence per mode). Output: complete thesis Chapter 5 validation dataset.</div>
+    </div>
+  </div>
+
+  <!-- Gantt SVG -->
+  <div class="chart-wrap" style="margin-top:48px;">
+    <div class="chart-title">// AMMES Project Gantt Chart (40-week timeline)</div>
+    <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- Week markers -->
+      <line x1="80" y1="20" x2="880" y2="20" stroke="#2a2a3a" stroke-width="1"/>
+      <line x1="80" y1="195" x2="880" y2="195" stroke="#2a2a3a" stroke-width="1"/>
+      <!-- Vertical grid every 5 weeks -->
+      <line x1="180" y1="20" x2="180" y2="195" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="280" y1="20" x2="280" y2="195" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="380" y1="20" x2="380" y2="195" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="480" y1="20" x2="480" y2="195" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="580" y1="20" x2="580" y2="195" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="680" y1="20" x2="680" y2="195" stroke="#2a2a3a" stroke-width="0.5"/>
+      <line x1="780" y1="20" x2="780" y2="195" stroke="#2a2a3a" stroke-width="0.5"/>
+      <!-- Week labels -->
+      <text x="130" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W5</text>
+      <text x="230" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W10</text>
+      <text x="330" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W15</text>
+      <text x="430" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W20</text>
+      <text x="530" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W25</text>
+      <text x="630" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W30</text>
+      <text x="730" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W35</text>
+      <text x="830" y="14" fill="#7a7a9a" font-size="9" text-anchor="middle" font-family="Space Mono">W40</text>
+      <!-- Phase bars (each week = 20px, starting x=80) -->
+      <!-- Ph1: W1-6 → x=80, w=120 -->
+      <rect x="80" y="28" width="120" height="22" fill="#ff4d00" opacity="0.8" rx="2"/>
+      <text x="86" y="43" fill="white" font-size="9" font-family="Space Mono">PH1: CAD</text>
+      <!-- Ph2: W7-10 → x=200, w=80 -->
+      <rect x="200" y="28" width="80" height="22" fill="#f5c842" opacity="0.8" rx="2"/>
+      <text x="206" y="43" fill="#0a0a0f" font-size="9" font-family="Space Mono">PH2: FEA</text>
+      <!-- Ph3: W11-16 → x=280, w=120 -->
+      <rect x="280" y="28" width="120" height="22" fill="#b8ff00" opacity="0.8" rx="2"/>
+      <text x="286" y="43" fill="#0a0a0f" font-size="9" font-family="Space Mono">PH3: BENCH</text>
+      <!-- Ph4: W17-24 → x=400, w=160 -->
+      <rect x="400" y="28" width="160" height="22" fill="#00c8ff" opacity="0.8" rx="2"/>
+      <text x="406" y="43" fill="#0a0a0f" font-size="9" font-family="Space Mono">PH4: MOCK-UP</text>
+      <!-- Ph5: W25-36 → x=560, w=240 -->
+      <rect x="560" y="28" width="240" height="22" fill="#9b59ff" opacity="0.8" rx="2"/>
+      <text x="566" y="43" fill="white" font-size="9" font-family="Space Mono">PH5: POWERED PROTOTYPE</text>
+      <!-- Ph6: W37-40 → x=800, w=80 -->
+      <rect x="800" y="28" width="80" height="22" fill="#ff4d00" opacity="0.6" rx="2"/>
+      <text x="806" y="43" fill="white" font-size="9" font-family="Space Mono">PH6: VAL</text>
+
+      <!-- Parallel tasks -->
+      <!-- ECU dev (W8-28) -->
+      <rect x="220" y="58" width="400" height="16" fill="rgba(0,200,255,0.3)" rx="2" stroke="#00c8ff" stroke-width="0.8"/>
+      <text x="226" y="70" fill="#00c8ff" font-size="8" font-family="Space Mono">ECU FIRMWARE DEVELOPMENT (W8–W28)</text>
+      <!-- Procurement (W1-14) -->
+      <rect x="80" y="82" width="280" height="16" fill="rgba(245,200,66,0.3)" rx="2" stroke="#f5c842" stroke-width="0.8"/>
+      <text x="86" y="94" fill="#f5c842" font-size="8" font-family="Space Mono">PARTS PROCUREMENT & MACHINING (W1–W14)</text>
+      <!-- Documentation (W30-40) -->
+      <rect x="680" y="82" width="200" height="16" fill="rgba(255,77,0,0.3)" rx="2" stroke="#ff4d00" stroke-width="0.8"/>
+      <text x="686" y="94" fill="#ff4d00" font-size="8" font-family="Space Mono">THESIS DOCUMENTATION (W30–W40)</text>
+      <!-- Rider test -->
+      <rect x="640" y="106" width="240" height="16" fill="rgba(184,255,0,0.3)" rx="2" stroke="#b8ff00" stroke-width="0.8"/>
+      <text x="646" y="118" fill="#b8ff00" font-size="8" font-family="Space Mono">RIDER TESTING & VALIDATION (W32–W40)</text>
+
+      <!-- Milestones -->
+      <polygon points="200,130 204,138 196,138" fill="#ff4d00"/>
+      <text x="200" y="152" fill="#ff4d00" font-size="8" text-anchor="middle" font-family="Space Mono">CAD DONE</text>
+      <polygon points="400,130 404,138 396,138" fill="#b8ff00"/>
+      <text x="400" y="152" fill="#b8ff00" font-size="8" text-anchor="middle" font-family="Space Mono">BENCH OK</text>
+      <polygon points="560,130 564,138 556,138" fill="#00c8ff"/>
+      <text x="560" y="152" fill="#00c8ff" font-size="8" text-anchor="middle" font-family="Space Mono">MOCK-UP</text>
+      <polygon points="800,130 804,138 796,138" fill="#9b59ff"/>
+      <text x="800" y="152" fill="#9b59ff" font-size="8" text-anchor="middle" font-family="Space Mono">RUNNING</text>
+      <polygon points="880,130 884,138 876,138" fill="#f5c842"/>
+      <text x="880" y="152" fill="#f5c842" font-size="8" text-anchor="middle" font-family="Space Mono">THESIS</text>
+
+      <!-- Phase labels Y-axis -->
+      <text x="75" y="42" fill="#7a7a9a" font-size="8" text-anchor="end" font-family="Space Mono">MAIN</text>
+      <text x="75" y="70" fill="#7a7a9a" font-size="8" text-anchor="end" font-family="Space Mono">ECU</text>
+      <text x="75" y="94" fill="#7a7a9a" font-size="8" text-anchor="end" font-family="Space Mono">PROC</text>
+      <text x="75" y="118" fill="#7a7a9a" font-size="8" text-anchor="end" font-family="Space Mono">TEST</text>
+    </svg>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">AMMES</div>
+    <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;">
+      Adaptive Multi-Family Motorcycle Ergonomics System
+    </div>
+  </div>
+  <div class="footer-info">
+    Dikshant — 2024CC01<br>
+    M.Tech CAD/CAM · MNNIT Allahabad<br>
+    Supervisor: Dr. Praveen Kumar Agarwal<br>
+    <span style="color:var(--accent)">Design Concept Report · March 2025</span>
+  </div>
+</footer>
+
+<script>
+// Smooth nav highlight
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+  });
+});
+
+// Card hover depth
+document.querySelectorAll('.family-card, .market-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(600px) rotateX(${-y*6}deg) rotateY(${x*6}deg) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+
+// Animate stats numbers on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.tl-item, .market-card, .sw-step').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
